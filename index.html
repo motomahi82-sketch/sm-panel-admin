@@ -1,12 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SM PANEL | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--blue:#1769e8;--dark:#123c79;--bg:#f3f6fb;--white:#fff;--text:#25334a;--muted:#78869b;--border:#e5eaf2}
+:root{--blue:#1769e8;--dark:#123c79;--bg:#f3f6fb;--text:#25334a;--muted:#78869b;--border:#e5eaf2}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif}
 button,input,select,textarea{font:inherit}
@@ -22,7 +23,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);bor
 input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 textarea{min-height:75px;resize:vertical}
 .btn{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled{opacity:.5}
 .full{width:100%}
 .error{color:#d52c42;font-size:13px;margin-top:12px}
 #app{display:none}
@@ -30,12 +31,12 @@ textarea{min-height:75px;resize:vertical}
 .brand{font-size:21px;font-weight:900;color:var(--blue);padding:8px 12px 25px}
 .brand small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
 .nav-title{color:#9aa5b5;font-size:11px;font-weight:bold;padding:17px 12px 8px}
-.nav{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:0;background:transparent;color:#5c6b80;text-align:left;border-radius:9px;margin:3px 0;font-size:14px}
+.nav{width:100%;display:block;padding:12px;border:0;background:transparent;color:#5c6b80;text-align:left;border-radius:9px;margin:3px 0;font-size:14px}
 .nav.active,.nav:hover{background:#eaf2ff;color:var(--blue);font-weight:bold}
 .main{margin-left:245px;min-height:100vh}
 .topbar{height:70px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:3}
 .admin-tag{background:#eaf2ff;color:var(--blue);padding:9px 13px;border-radius:20px;font-size:12px;font-weight:bold}
-.content{padding:25px;max-width:1400px;margin:auto}
+.content{padding:25px;max-width:1500px;margin:auto}
 .page-title{font-size:23px;font-weight:bold;margin-bottom:6px}
 .page-sub{font-size:13px;color:var(--muted);margin-bottom:23px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:23px}
@@ -46,11 +47,11 @@ textarea{min-height:75px;resize:vertical}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:17px}
 .panel h3{margin:0;font-size:16px}
 .table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}
-th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--border)}
-th{background:#f7f9fc;color:#718097;font-weight:bold}
+table{border-collapse:collapse;width:100%;min-width:700px;font-size:13px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:#f7f9fc;color:#718097}
 td{color:#34445b}
-.status{padding:5px 9px;border-radius:20px;font-size:11px;background:#edf2f7}
+.status{padding:5px 9px;border-radius:20px;font-size:11px;background:#edf2f7;white-space:nowrap}
 .green{color:#087c4a;background:#e5f7ed}
 .red{color:#c32c42;background:#ffeaed}
 .blue{color:#1769e8;background:#eaf2ff}
@@ -65,11 +66,11 @@ td{color:#34445b}
 .edit-btn{background:#eaf2ff;color:#1769e8}
 .delete-btn{background:#ffeaed;color:#c32c42}
 .toggle-btn{background:#e5f7ed;color:#087c4a}
-#message{font-size:13px;margin-top:12px}
 .service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .service-grid .field{margin:5px 0}
 .form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-#serviceMessage{font-size:13px;margin-top:12px;line-height:1.5}
+#serviceMessage,#orderMessage{font-size:13px;margin-top:12px;line-height:1.5}
+.mobile-menu{display:none}
 @media(max-width:850px){
 .sidebar{transform:translateX(-100%);transition:.2s}
 .sidebar.open{transform:translateX(0)}
@@ -92,218 +93,153 @@ td{color:#34445b}
 <body>
 
 <div class="login-wrap" id="loginScreen">
-<div class="login-card">
-<div class="logo">SM</div>
-<h1>SM PANEL ADMIN</h1>
-<div class="sub">Secure Administrator Login</div>
-<form id="loginForm">
-<div class="field">
-<label>Admin Username</label>
-<input id="username" value="SMADMIN" autocomplete="username" required>
-</div>
-<div class="field">
-<label>Admin Email</label>
-<input id="email" type="email" placeholder="Admin email" required>
-</div>
-<div class="field">
-<label>Password</label>
-<input id="password" type="password" placeholder="Password" required>
-</div>
-<button class="btn full" id="loginBtn">Login to Dashboard</button>
-<div id="message" class="error"></div>
-</form>
-<p class="sub" style="margin:20px 0 0">SM PANEL • Authorized Access Only</p>
-</div>
+ <div class="login-card">
+  <div class="logo">SM</div>
+  <h1>SM PANEL ADMIN</h1>
+  <div class="sub">Secure Administrator Login</div>
+  <form id="loginForm">
+   <div class="field"><label>Admin Username</label><input id="username" value="SMADMIN" required></div>
+   <div class="field"><label>Admin Email</label><input id="email" type="email" placeholder="Admin email" required></div>
+   <div class="field"><label>Password</label><input id="password" type="password" required></div>
+   <button class="btn full" id="loginBtn">Login to Dashboard</button>
+   <div id="message" class="error"></div>
+  </form>
+  <p class="sub" style="margin:20px 0 0">SM PANEL • Authorized Access Only</p>
+ </div>
 </div>
 
 <div id="app">
-<aside class="sidebar" id="sidebar">
-<div class="brand">SM PANEL<small>ADMINISTRATION</small></div>
-<div class="nav-title">MAIN MENU</div>
-<button class="nav active" data-page="dashboard">▦ Dashboard</button>
-<button class="nav" data-page="customers">♙ Customers</button>
-<button class="nav" data-page="wallets">৳ Wallet Management</button>
-<button class="nav" data-page="payments">▣ Payment Requests</button>
-<button class="nav" data-page="orders">☷ Orders Management</button>
-<div class="nav-title">MANAGEMENT</div>
-<button class="nav" data-page="services">◇ Services</button>
-<button class="nav" data-page="reports">▤ Reports</button>
-<button class="nav" data-page="support">✉ Support</button>
-<div class="nav-title">ACCOUNT</div>
-<button class="nav" id="logoutBtn">↪ Logout</button>
-</aside>
+ <aside class="sidebar" id="sidebar">
+  <div class="brand">SM PANEL<small>ADMINISTRATION</small></div>
+  <div class="nav-title">MAIN MENU</div>
+  <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+  <button class="nav" data-page="customers">♙ Customers</button>
+  <button class="nav" data-page="wallets">৳ Wallet Management</button>
+  <button class="nav" data-page="payments">▣ Payment Requests</button>
+  <button class="nav" data-page="orders">☷ Orders Management</button>
+  <div class="nav-title">MANAGEMENT</div>
+  <button class="nav" data-page="services">◇ Services</button>
+  <button class="nav" data-page="reports">▤ Reports</button>
+  <button class="nav" data-page="support">✉ Support</button>
+  <div class="nav-title">ACCOUNT</div>
+  <button class="nav" id="logoutBtn">↪ Logout</button>
+ </aside>
 
-<main class="main">
-<header class="topbar">
-<div style="display:flex;align-items:center;gap:13px">
-<button class="mobile-menu" id="menuBtn">☰</button>
-<strong>Admin Dashboard</strong>
-</div>
-<div class="admin-tag">● SMADMIN</div>
-</header>
+ <main class="main">
+  <header class="topbar">
+   <div style="display:flex;align-items:center;gap:13px">
+    <button class="mobile-menu" id="menuBtn">☰</button>
+    <strong>Admin Dashboard</strong>
+   </div>
+   <div class="admin-tag">● SMADMIN</div>
+  </header>
 
-<div class="content">
+  <div class="content">
+   <section class="section active" id="page-dashboard">
+    <div class="page-title">Dashboard Overview</div>
+    <div class="page-sub">Welcome to SM PANEL administration.</div>
+    <div class="stats">
+     <div class="stat"><span>Total Customers</span><strong id="totalCustomers">—</strong></div>
+     <div class="stat"><span>Total Wallets</span><strong id="totalWallets">—</strong></div>
+     <div class="stat"><span>Payment Requests</span><strong id="totalPayments">—</strong></div>
+     <div class="stat"><span>Total Orders</span><strong id="totalOrders">—</strong></div>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h3>System Status</h3></div>
+     <div class="warning">সার্ভিসের Rate ও Quality Admin Panel থেকে নিয়ন্ত্রণ করুন। Customer Order-এর ন্যূনতম চার্জ ৳২০।</div>
+     <p id="connectionStatus" style="font-size:13px;color:#087c4a">Checking database...</p>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h3>Recent Orders</h3></div>
+     <div id="recentOrders" class="empty">Loading...</div>
+    </div>
+   </section>
 
-<section class="section active" id="page-dashboard">
-<div class="page-title">Dashboard Overview</div>
-<div class="page-sub">Welcome to SM PANEL administration.</div>
-<div class="stats">
-<div class="stat"><span>Total Customers</span><strong id="totalCustomers">—</strong></div>
-<div class="stat"><span>Total Wallets</span><strong id="totalWallets">—</strong></div>
-<div class="stat"><span>Payment Requests</span><strong id="totalPayments">—</strong></div>
-<div class="stat"><span>Total Orders</span><strong id="totalOrders">—</strong></div>
-</div>
-<div class="panel">
-<div class="panel-head"><h3>System Status</h3></div>
-<div class="warning">Admin authentication connected. Payment approvals, balance changes and order processing remain disabled until secure server-side functions are installed.</div>
-<p id="connectionStatus" style="font-size:13px;color:#087c4a">Checking database...</p>
-</div>
-<div class="panel">
-<div class="panel-head"><h3>Recent Orders</h3></div>
-<div id="recentOrders" class="empty">Loading...</div>
-</div>
-</section>
+   <section class="section" id="page-customers">
+    <div class="page-title">Customers</div><div class="page-sub">Registered customer accounts.</div>
+    <div class="panel"><div class="panel-head"><h3>Customer List</h3><button class="btn small-btn" onclick="loadTable('profiles','customersTable')">Refresh</button></div><div id="customersTable" class="empty">Loading...</div></div>
+   </section>
 
-<section class="section" id="page-customers">
-<div class="page-title">Customers</div>
-<div class="page-sub">Registered customer accounts.</div>
-<div class="panel">
-<div class="panel-head"><h3>Customer List</h3><button class="btn small-btn" onclick="loadTable('profiles','customersTable')">Refresh</button></div>
-<div id="customersTable" class="empty">Loading...</div>
-</div>
-</section>
+   <section class="section" id="page-wallets">
+    <div class="page-title">Wallet Management</div><div class="page-sub">Customer wallet records.</div>
+    <div class="panel"><div class="panel-head"><h3>Wallet List</h3><button class="btn small-btn" onclick="loadTable('wallets','walletsTable')">Refresh</button></div><div id="walletsTable" class="empty">Loading...</div></div>
+   </section>
 
-<section class="section" id="page-wallets">
-<div class="page-title">Wallet Management</div>
-<div class="page-sub">Customer wallet records.</div>
-<div class="panel">
-<div class="panel-head"><h3>Wallet List</h3><button class="btn small-btn" onclick="loadTable('wallets','walletsTable')">Refresh</button></div>
-<div id="walletsTable" class="empty">Loading...</div>
-</div>
-</section>
+   <section class="section" id="page-payments">
+    <div class="page-title">Payment Requests</div><div class="page-sub">Nagad Send Money verification requests.</div>
+    <div class="panel">
+     <div class="warning">Payment approval এখনো এই প্যানেলে যুক্ত করা হয়নি। Trx ID যাচাই না করে কোনো পেমেন্ট অনুমোদন করবেন না।</div>
+     <div class="panel-head" style="margin-top:18px"><h3>Payment Request List</h3><button class="btn small-btn" onclick="loadTable('payment_requests','paymentsTable')">Refresh</button></div>
+     <div id="paymentsTable" class="empty">Loading...</div>
+    </div>
+   </section>
 
-<section class="section" id="page-payments">
-<div class="page-title">Payment Requests</div>
-<div class="page-sub">Nagad Send Money verification requests.</div>
-<div class="panel">
-<div class="warning">Payment approval and rejection are disabled until secure database functions are installed. Never approve a request based only on the customer's submitted Trx ID.</div>
-<div class="panel-head" style="margin-top:18px"><h3>Payment Request List</h3><button class="btn small-btn" onclick="loadTable('payment_requests','paymentsTable')">Refresh</button></div>
-<div id="paymentsTable" class="empty">Loading...</div>
-</div>
-</section>
+   <section class="section" id="page-orders">
+    <div class="page-title">Orders Management</div><div class="page-sub">Customer service orders and status.</div>
+    <div class="panel">
+     <div class="panel-head"><h3>All Orders</h3><button class="btn small-btn" id="refreshOrdersBtn">Refresh</button></div>
+     <div id="orderMessage"></div>
+     <div id="ordersTable" class="empty">Loading...</div>
+    </div>
+   </section>
 
-<section class="section" id="page-orders">
-<div class="page-title">Orders Management</div>
-<div class="page-sub">Customer service orders.</div>
-<div class="panel">
-<div class="panel-head"><h3>All Orders</h3><button class="btn small-btn" onclick="loadTable('orders','ordersTable')">Refresh</button></div>
-<div id="ordersTable" class="empty">Loading...</div>
-</div>
-</section>
+   <section class="section" id="page-services">
+    <div class="page-title">Services Management</div>
+    <div class="page-sub">নিজের পছন্দমতো সার্ভিস, রেট ও Quality যোগ করুন।</div>
+    <div class="panel">
+     <div class="panel-head"><h3 id="serviceFormTitle">＋ Add New Service</h3></div>
+     <form id="serviceForm">
+      <input type="hidden" id="serviceId">
+      <div class="service-grid">
+       <div class="field">
+        <label>Platform</label>
+        <select id="servicePlatform" required>
+         <option value="">Select Platform</option>
+         <option>Facebook</option><option>Instagram</option><option>TikTok</option>
+         <option>YouTube</option><option>Telegram</option><option>Spotify</option>
+         <option>WhatsApp</option><option>X</option><option>Website</option>
+         <option>Twitch</option><option>LinkedIn</option><option>Pinterest</option>
+         <option>Snapchat</option><option>Threads</option><option>Other</option>
+        </select>
+       </div>
+       <div class="field"><label>Service Name</label><input id="serviceName" placeholder="BD🇧🇩 Facebook profile followers" required maxlength="150"></div>
+       <div class="field"><label>Rate (৳ per 1000)</label><input id="servicePrice" type="number" min="0" step="0.01" placeholder="100" required></div>
+       <div class="field"><label>Service Quality</label><input id="serviceQuality" placeholder="Real / Premium / High Quality" maxlength="100" required></div>
+       <div class="field"><label>Minimum Quantity</label><input id="serviceMin" type="number" min="1" step="1" value="100" required></div>
+       <div class="field"><label>Maximum Quantity</label><input id="serviceMax" type="number" min="1" step="1" value="10000" required></div>
+       <div class="field"><label>Status</label><select id="serviceStatus"><option value="active">Active - Public Site-এ দেখাবে</option><option value="inactive">Inactive - Public Site-এ দেখাবে না</option></select></div>
+      </div>
+      <div class="field"><label>Service Description</label><textarea id="serviceDescription" placeholder="Write service details..."></textarea></div>
+      <div class="form-actions">
+       <button class="btn" id="saveServiceBtn" type="submit">Save Service</button>
+       <button class="btn" type="button" id="cancelEditBtn" style="background:#78869b;display:none">Cancel Edit</button>
+      </div>
+      <div id="serviceMessage"></div>
+     </form>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h3>All Services</h3><button class="btn small-btn" id="refreshServicesBtn">Refresh Services</button></div>
+     <div id="servicesTable" class="empty">Loading...</div>
+    </div>
+   </section>
 
-<section class="section" id="page-services">
-<div class="page-title">Services Management</div>
-<div class="page-sub">Add, edit, activate and manage your SMM services.</div>
+   <section class="section" id="page-reports">
+    <div class="page-title">Reports</div><div class="page-sub">Database record summaries.</div>
+    <div class="stats">
+     <div class="stat"><span>Customers</span><strong id="reportCustomers">—</strong></div>
+     <div class="stat"><span>Orders</span><strong id="reportOrders">—</strong></div>
+     <div class="stat"><span>Payments</span><strong id="reportPayments">—</strong></div>
+     <div class="stat"><span>Services</span><strong id="reportServices">—</strong></div>
+    </div>
+    <div class="warning">এগুলো রেকর্ডের সংখ্যা, যাচাইকৃত আয় নয়।</div>
+   </section>
 
-<div class="panel">
-<div class="panel-head">
-<h3 id="serviceFormTitle">＋ Add New Service</h3>
-</div>
-<form id="serviceForm">
-<input type="hidden" id="serviceId">
-
-<div class="service-grid">
-<div class="field">
-<label>Platform</label>
-<select id="servicePlatform" required>
-<option value="">Select Platform</option>
-<option>Facebook</option>
-<option>Instagram</option>
-<option>TikTok</option>
-<option>YouTube</option>
-<option>Telegram</option>
-<option>Spotify</option>
-<option>WhatsApp</option>
-<option>X</option>
-<option>Website</option>
-<option>Twitch</option>
-<option>Other</option>
-</select>
-</div>
-
-<div class="field">
-<label>Service Name</label>
-<input id="serviceName" placeholder="Example: Instagram Followers" required maxlength="150">
-</div>
-
-<div class="field">
-<label>Price (৳ per 1000)</label>
-<input id="servicePrice" type="number" min="0" step="0.01" placeholder="100" required>
-</div>
-
-<div class="field">
-<label>Minimum Quantity</label>
-<input id="serviceMin" type="number" min="1" step="1" value="100" required>
-</div>
-
-<div class="field">
-<label>Maximum Quantity</label>
-<input id="serviceMax" type="number" min="1" step="1" value="10000" required>
-</div>
-
-<div class="field">
-<label>Status</label>
-<select id="serviceStatus">
-<option value="active">Active</option>
-<option value="inactive">Inactive</option>
-</select>
-</div>
-</div>
-
-<div class="field">
-<label>Service Description</label>
-<textarea id="serviceDescription" placeholder="Write service details..."></textarea>
-</div>
-
-<div class="form-actions">
-<button class="btn" id="saveServiceBtn" type="submit">Save Service</button>
-<button class="btn" type="button" id="cancelEditBtn" style="background:#78869b;display:none">Cancel Edit</button>
-</div>
-<div id="serviceMessage"></div>
-</form>
-</div>
-
-<div class="panel">
-<div class="panel-head">
-<h3>All Services</h3>
-<button class="btn small-btn" id="refreshServicesBtn">Refresh Services</button>
-</div>
-<div id="servicesTable" class="empty">Loading...</div>
-</div>
-</section>
-
-<section class="section" id="page-reports">
-<div class="page-title">Reports</div>
-<div class="page-sub">Database record summaries.</div>
-<div class="stats">
-<div class="stat"><span>Customers</span><strong id="reportCustomers">—</strong></div>
-<div class="stat"><span>Orders</span><strong id="reportOrders">—</strong></div>
-<div class="stat"><span>Payments</span><strong id="reportPayments">—</strong></div>
-<div class="stat"><span>Services</span><strong id="reportServices">—</strong></div>
-</div>
-<div class="warning">These are record counts, not verified income figures.</div>
-</section>
-
-<section class="section" id="page-support">
-<div class="page-title">Support</div>
-<div class="page-sub">Customer support management.</div>
-<div class="panel">
-<div class="warning">A support/tickets table has not yet been connected to this project.</div>
-</div>
-</section>
-
-</div>
-</main>
+   <section class="section" id="page-support">
+    <div class="page-title">Support</div><div class="page-sub">Customer support management.</div>
+    <div class="panel"><div class="warning">Support ticket table এখনো সংযুক্ত করা হয়নি।</div></div>
+   </section>
+  </div>
+ </main>
 </div>
 
 <script>
@@ -313,316 +249,328 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 const $=id=>document.getElementById(id);
 
-function showMessage(message,isError=true){
-$("message").textContent=message;
-$("message").style.color=isError?"#d52c42":"#087c4a";
+function showMessage(msg,error=true){
+ $("message").textContent=msg;
+ $("message").style.color=error?"#d52c42":"#087c4a";
+}
+function serviceMessage(msg,error=true){
+ $("serviceMessage").textContent=msg;
+ $("serviceMessage").style.color=error?"#c32c42":"#087c4a";
+}
+function orderMessage(msg,error=true){
+ $("orderMessage").textContent=msg;
+ $("orderMessage").style.color=error?"#c32c42":"#087c4a";
 }
 
 async function checkAdmin(user){
-const {data,error}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
-if(error)throw error;
-if(!data||data.role!=="admin")throw new Error("এই অ্যাকাউন্টের Admin অনুমতি নেই।");
+ const {data,error}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
+ if(error)throw error;
+ if(!data||data.role!=="admin")throw new Error("এই অ্যাকাউন্টের Admin অনুমতি নেই।");
 }
-
 async function login(email,password){
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error)throw error;
-try{
-await checkAdmin(data.user);
-currentUser=data.user;
-$("loginScreen").style.display="none";
-$("app").style.display="block";
-await loadDashboard();
-}catch(err){
-await db.auth.signOut();
-throw err;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error)throw error;
+ try{
+  await checkAdmin(data.user);
+  currentUser=data.user;
+  $("loginScreen").style.display="none";
+  $("app").style.display="block";
+  await loadDashboard();
+ }catch(err){await db.auth.signOut();throw err;}
 }
-}
-
 $("loginForm").addEventListener("submit",async e=>{
-e.preventDefault();
-if($("username").value.trim()!=="SMADMIN"){showMessage("Admin username সঠিক নয়।");return;}
-$("loginBtn").disabled=true;
-$("loginBtn").textContent="Checking...";
-try{await login($("email").value.trim(),$("password").value);}
-catch(err){showMessage(err.message||"Login failed");}
-finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Login to Dashboard";}
+ e.preventDefault();
+ if($("username").value.trim()!=="SMADMIN"){showMessage("Admin username সঠিক নয়।");return;}
+ $("loginBtn").disabled=true;$("loginBtn").textContent="Checking...";
+ try{await login($("email").value.trim(),$("password").value);}
+ catch(err){showMessage(err.message||"Login failed");}
+ finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Login to Dashboard";}
 });
-
 async function verifySession(){
-const {data}=await db.auth.getSession();
-if(!data.session)return;
-try{
-await checkAdmin(data.session.user);
-currentUser=data.session.user;
-$("loginScreen").style.display="none";
-$("app").style.display="block";
-await loadDashboard();
-}catch(e){await db.auth.signOut();}
+ const {data}=await db.auth.getSession();
+ if(!data.session)return;
+ try{
+  await checkAdmin(data.session.user);
+  currentUser=data.session.user;
+  $("loginScreen").style.display="none";$("app").style.display="block";
+  await loadDashboard();
+ }catch(e){await db.auth.signOut();}
 }
-
 async function countRows(table){
-const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
-if(error)throw error;
-return count??0;
+ const {count,error}=await db.from(table).select("*",{count:"exact",head:true});
+ if(error)throw error;
+ return count??0;
 }
-
 async function loadDashboard(){
-$("connectionStatus").textContent="Connected to Supabase.";
-const tables=[["profiles","totalCustomers"],["wallets","totalWallets"],["payment_requests","totalPayments"],["orders","totalOrders"]];
-for(const [table,id] of tables){
-try{$(id).textContent=await countRows(table);}
-catch(e){$(id).textContent="—";}
+ $("connectionStatus").textContent="Connected to Supabase.";
+ const tables=[["profiles","totalCustomers"],["wallets","totalWallets"],["payment_requests","totalPayments"],["orders","totalOrders"]];
+ for(const [table,id] of tables){try{$(id).textContent=await countRows(table);}catch(e){$(id).textContent="—";}}
+ $("reportCustomers").textContent=$("totalCustomers").textContent;
+ $("reportOrders").textContent=$("totalOrders").textContent;
+ $("reportPayments").textContent=$("totalPayments").textContent;
+ try{$("reportServices").textContent=await countRows("services");}catch(e){$("reportServices").textContent="—";}
+ await loadRecentOrders();
 }
-$("reportCustomers").textContent=$("totalCustomers").textContent;
-$("reportOrders").textContent=$("totalOrders").textContent;
-$("reportPayments").textContent=$("totalPayments").textContent;
-try{$("reportServices").textContent=await countRows("services");}
-catch(e){$("reportServices").textContent="—";}
-await loadRecentOrders();
-}
-
 function safeValue(value){
-if(value===null||value===undefined)return "—";
-if(typeof value==="object")return JSON.stringify(value);
-return String(value);
+ if(value===null||value===undefined)return "—";
+ if(typeof value==="object")return JSON.stringify(value);
+ return String(value);
 }
-
 function makeTable(rows,container){
-const el=$(container);
-if(!rows||!rows.length){el.innerHTML='<div class="empty">কোনো রেকর্ড পাওয়া যায়নি।</div>';return;}
-const columns=Object.keys(rows[0]).slice(0,7);
-const table=document.createElement("table");
-const thead=document.createElement("thead");
-const headRow=document.createElement("tr");
-columns.forEach(col=>{const th=document.createElement("th");th.textContent=col;headRow.appendChild(th);});
-thead.appendChild(headRow);table.appendChild(thead);
-const tbody=document.createElement("tbody");
-rows.forEach(row=>{
-const tr=document.createElement("tr");
-columns.forEach(col=>{const td=document.createElement("td");td.textContent=safeValue(row[col]);tr.appendChild(td);});
-tbody.appendChild(tr);
-});
-table.appendChild(tbody);
-el.innerHTML="";
-const wrap=document.createElement("div");wrap.className="table-wrap";wrap.appendChild(table);el.appendChild(wrap);
+ const el=$(container);
+ if(!rows||!rows.length){el.innerHTML='<div class="empty">কোনো রেকর্ড পাওয়া যায়নি।</div>';return;}
+ const columns=Object.keys(rows[0]).slice(0,8);
+ const table=document.createElement("table");
+ const thead=document.createElement("thead"),hr=document.createElement("tr");
+ columns.forEach(col=>{const th=document.createElement("th");th.textContent=col;hr.appendChild(th);});
+ thead.appendChild(hr);table.appendChild(thead);
+ const tbody=document.createElement("tbody");
+ rows.forEach(row=>{
+  const tr=document.createElement("tr");
+  columns.forEach(col=>{const td=document.createElement("td");td.textContent=safeValue(row[col]);tr.appendChild(td);});
+  tbody.appendChild(tr);
+ });
+ table.appendChild(tbody);
+ el.innerHTML="";
+ const wrap=document.createElement("div");wrap.className="table-wrap";wrap.appendChild(table);el.appendChild(wrap);
 }
-
 async function loadTable(table,container){
-$(container).textContent="Loading...";
-try{
-const {data,error}=await db.from(table).select("*").limit(100);
-if(error)throw error;
-makeTable(data,container);
-}catch(e){$(container).textContent="ডেটা লোড করা যায়নি: "+e.message;}
+ $(container).textContent="Loading...";
+ try{
+  const {data,error}=await db.from(table).select("*").limit(100);
+  if(error)throw error;
+  makeTable(data,container);
+ }catch(e){$(container).textContent="ডেটা লোড করা যায়নি: "+e.message;}
 }
-
 async function loadRecentOrders(){
-try{
-const {data,error}=await db.from("orders").select("*").limit(5);
-if(error)throw error;
-makeTable(data,"recentOrders");
-}catch(e){$("recentOrders").textContent="Orders এখন লোড করা যাচ্ছে না: "+e.message;}
+ try{
+  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(5);
+  if(error)throw error;
+  makeTable(data,"recentOrders");
+ }catch(e){$("recentOrders").textContent="Orders লোড করা যায়নি: "+e.message;}
 }
 
 /* SERVICE MANAGEMENT */
-
-function serviceMessage(msg,isError=true){
-$("serviceMessage").textContent=msg;
-$("serviceMessage").style.color=isError?"#c32c42":"#087c4a";
-}
-
 function resetServiceForm(){
-$("serviceForm").reset();
-$("serviceId").value="";
-$("serviceMin").value=100;
-$("serviceMax").value=10000;
-$("serviceStatus").value="active";
-$("serviceFormTitle").textContent="＋ Add New Service";
-$("saveServiceBtn").textContent="Save Service";
-$("cancelEditBtn").style.display="none";
-serviceMessage("");
+ $("serviceForm").reset();
+ $("serviceId").value="";
+ $("serviceMin").value=100;$("serviceMax").value=10000;
+ $("serviceStatus").value="active";
+ $("serviceFormTitle").textContent="＋ Add New Service";
+ $("saveServiceBtn").textContent="Save Service";
+ $("cancelEditBtn").style.display="none";
+ serviceMessage("");
 }
-
 $("cancelEditBtn").addEventListener("click",resetServiceForm);
 
 $("serviceForm").addEventListener("submit",async e=>{
-e.preventDefault();
-if(!currentUser){serviceMessage("Admin session পাওয়া যায়নি।");return;}
+ e.preventDefault();
+ if(!currentUser){serviceMessage("Admin session পাওয়া যায়নি।");return;}
+ const id=$("serviceId").value;
+ const platform=$("servicePlatform").value;
+ const service_name=$("serviceName").value.trim();
+ const description=$("serviceDescription").value.trim();
+ const price=Number($("servicePrice").value);
+ const quality=$("serviceQuality").value.trim();
+ const min_quantity=Number($("serviceMin").value);
+ const max_quantity=Number($("serviceMax").value);
+ const status=$("serviceStatus").value;
+ const active=status==="active";
 
-const id=$("serviceId").value;
-const platform=$("servicePlatform").value;
-const service_name=$("serviceName").value.trim();
-const description=$("serviceDescription").value.trim();
-const price=Number($("servicePrice").value);
-const min_quantity=Number($("serviceMin").value);
-const max_quantity=Number($("serviceMax").value);
-const status=$("serviceStatus").value;
-
-if(!platform||!service_name){serviceMessage("Platform ও Service Name দিন।");return;}
-if(!Number.isFinite(price)||price<0){serviceMessage("সঠিক Price দিন।");return;}
-if(!Number.isInteger(min_quantity)||!Number.isInteger(max_quantity)||min_quantity<1||max_quantity<min_quantity){
-serviceMessage("Minimum ও Maximum Quantity সঠিকভাবে দিন।");return;
-}
-
-const record={platform,service_name,description,price,min_quantity,max_quantity,status};
-$("saveServiceBtn").disabled=true;
-$("saveServiceBtn").textContent="Saving...";
-
-try{
-let result;
-if(id){
-result=await db.from("services").update(record).eq("id",id).select();
-}else{
-result=await db.from("services").insert(record).select();
-}
-if(result.error)throw result.error;
-if(!result.data||!result.data.length)throw new Error("কোনো রেকর্ড পরিবর্তন হয়নি। Admin permission পরীক্ষা করুন।");
-
-serviceMessage(id?"সার্ভিস আপডেট হয়েছে।":"নতুন সার্ভিস যোগ হয়েছে।",false);
-resetServiceForm();
-await loadServices();
-await loadDashboard();
-}catch(err){
-serviceMessage("সমস্যা: "+err.message);
-}finally{
-$("saveServiceBtn").disabled=false;
-$("saveServiceBtn").textContent=$("serviceId").value?"Update Service":"Save Service";
-}
+ if(!platform||!service_name||!quality){serviceMessage("Platform, Service Name ও Quality পূরণ করুন।");return;}
+ if(!Number.isFinite(price)||price<0){serviceMessage("সঠিক Rate দিন।");return;}
+ if(!Number.isInteger(min_quantity)||!Number.isInteger(max_quantity)||min_quantity<1||max_quantity<min_quantity){
+  serviceMessage("Minimum ও Maximum Quantity সঠিকভাবে দিন।");return;
+ }
+ const record={platform,service_name,description,price,quality,min_quantity,max_quantity,status,active};
+ $("saveServiceBtn").disabled=true;$("saveServiceBtn").textContent="Saving...";
+ try{
+  let result;
+  if(id)result=await db.from("services").update(record).eq("id",id).select();
+  else result=await db.from("services").insert(record).select();
+  if(result.error)throw result.error;
+  if(!result.data||!result.data.length)throw new Error("কোনো রেকর্ড পরিবর্তন হয়নি। Admin permission পরীক্ষা করুন।");
+  serviceMessage(id?"সার্ভিস আপডেট হয়েছে।":"নতুন সার্ভিস যোগ হয়েছে।",false);
+  resetServiceForm();
+  await loadServices();await loadDashboard();
+ }catch(err){serviceMessage("সমস্যা: "+err.message);}
+ finally{$("saveServiceBtn").disabled=false;}
 });
 
 async function loadServices(){
-const el=$("servicesTable");
-el.textContent="Loading services...";
-try{
-const {data,error}=await db.from("services")
-.select("id,platform,service_name,price,min_quantity,max_quantity,status,description,created_at")
-.order("created_at",{ascending:false});
-if(error)throw error;
-if(!data||!data.length){el.innerHTML='<div class="empty">এখনো কোনো সার্ভিস যোগ করা হয়নি। উপরের ফর্ম থেকে প্রথম সার্ভিস যোগ করুন।</div>';return;}
-
-const table=document.createElement("table");
-const thead=document.createElement("thead");
-const hr=document.createElement("tr");
-["Platform","Service Name","Price / 1000","Min","Max","Status","Actions"].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th);});
-thead.appendChild(hr);table.appendChild(thead);
-const tbody=document.createElement("tbody");
-
-data.forEach(service=>{
-const tr=document.createElement("tr");
-function cell(value){const td=document.createElement("td");td.textContent=safeValue(value);tr.appendChild(td);}
-cell(service.platform);
-cell(service.service_name);
-cell("৳ "+Number(service.price).toFixed(2));
-cell(service.min_quantity);
-cell(service.max_quantity);
-const statusTd=document.createElement("td");
-const badge=document.createElement("span");
-badge.className="status "+(service.status==="active"?"green":"red");
-badge.textContent=service.status==="active"?"Active":"Inactive";
-statusTd.appendChild(badge);tr.appendChild(statusTd);
-
-const actions=document.createElement("td");
-const edit=document.createElement("button");
-edit.className="action-btn edit-btn";edit.textContent="Edit";
-edit.addEventListener("click",()=>editService(service));
-actions.appendChild(edit);
-
-const toggle=document.createElement("button");
-toggle.className="action-btn toggle-btn";
-toggle.textContent=service.status==="active"?"Deactivate":"Activate";
-toggle.addEventListener("click",()=>toggleService(service));
-actions.appendChild(toggle);
-
-const del=document.createElement("button");
-del.className="action-btn delete-btn";del.textContent="Delete";
-del.addEventListener("click",()=>deleteService(service));
-actions.appendChild(del);
-tr.appendChild(actions);
-tbody.appendChild(tr);
-});
-table.appendChild(tbody);
-el.innerHTML="";
-const wrap=document.createElement("div");wrap.className="table-wrap";wrap.appendChild(table);el.appendChild(wrap);
-}catch(err){
-el.textContent="সার্ভিস লোড করা যায়নি: "+err.message;
+ const el=$("servicesTable");el.textContent="Loading services...";
+ try{
+  const {data,error}=await db.from("services")
+   .select("id,platform,service_name,price,quality,min_quantity,max_quantity,status,description,created_at")
+   .order("created_at",{ascending:false});
+  if(error)throw error;
+  if(!data||!data.length){el.innerHTML='<div class="empty">এখনো কোনো সার্ভিস যোগ করা হয়নি। উপরের ফর্ম থেকে প্রথম সার্ভিস যোগ করুন।</div>';return;}
+  const table=document.createElement("table");
+  const thead=document.createElement("thead"),hr=document.createElement("tr");
+  ["Platform","Service Name","Rate / 1000","Quality","Min","Max","Status","Actions"].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th);});
+  thead.appendChild(hr);table.appendChild(thead);
+  const tbody=document.createElement("tbody");
+  data.forEach(service=>{
+   const tr=document.createElement("tr");
+   function cell(value){const td=document.createElement("td");td.textContent=safeValue(value);tr.appendChild(td);}
+   cell(service.platform);cell(service.service_name);
+   cell("৳ "+Number(service.price).toFixed(2));cell(service.quality);
+   cell(service.min_quantity);cell(service.max_quantity);
+   const statusTd=document.createElement("td"),badge=document.createElement("span");
+   badge.className="status "+(service.status==="active"?"green":"red");
+   badge.textContent=service.status==="active"?"Active":"Inactive";
+   statusTd.appendChild(badge);tr.appendChild(statusTd);
+   const actions=document.createElement("td");
+   const edit=document.createElement("button");edit.className="action-btn edit-btn";edit.textContent="Edit";
+   edit.addEventListener("click",()=>editService(service));actions.appendChild(edit);
+   const toggle=document.createElement("button");toggle.className="action-btn toggle-btn";
+   toggle.textContent=service.status==="active"?"Deactivate":"Activate";
+   toggle.addEventListener("click",()=>toggleService(service));actions.appendChild(toggle);
+   const del=document.createElement("button");del.className="action-btn delete-btn";del.textContent="Delete";
+   del.addEventListener("click",()=>deleteService(service));actions.appendChild(del);
+   tr.appendChild(actions);tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);el.innerHTML="";
+  const wrap=document.createElement("div");wrap.className="table-wrap";wrap.appendChild(table);el.appendChild(wrap);
+ }catch(err){el.textContent="সার্ভিস লোড করা যায়নি: "+err.message;}
 }
+function editService(s){
+ $("serviceId").value=s.id;$("servicePlatform").value=s.platform||"";
+ $("serviceName").value=s.service_name||"";$("serviceDescription").value=s.description||"";
+ $("servicePrice").value=s.price??0;$("serviceQuality").value=s.quality||"";
+ $("serviceMin").value=s.min_quantity??1;$("serviceMax").value=s.max_quantity??10000;
+ $("serviceStatus").value=s.status||"active";
+ $("serviceFormTitle").textContent="Edit Service";
+ $("saveServiceBtn").textContent="Update Service";
+ $("cancelEditBtn").style.display="inline-block";
+ serviceMessage("আপনি এখন এই সার্ভিসটি পরিবর্তন করছেন।",false);
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-
-function editService(service){
-$("serviceId").value=service.id;
-$("servicePlatform").value=service.platform||"";
-$("serviceName").value=service.service_name||"";
-$("serviceDescription").value=service.description||"";
-$("servicePrice").value=service.price??0;
-$("serviceMin").value=service.min_quantity??1;
-$("serviceMax").value=service.max_quantity??10000;
-$("serviceStatus").value=service.status||"active";
-$("serviceFormTitle").textContent="Edit Service";
-$("saveServiceBtn").textContent="Update Service";
-$("cancelEditBtn").style.display="inline-block";
-serviceMessage("আপনি এখন এই সার্ভিসটি পরিবর্তন করছেন।",false);
-window.scrollTo({top:0,behavior:"smooth"});
+async function toggleService(s){
+ const next=s.status==="active"?"inactive":"active";
+ if(!confirm("এই সার্ভিসের Status "+next+" করতে চান?"))return;
+ try{
+  const {data,error}=await db.from("services")
+   .update({status:next,active:next==="active"}).eq("id",s.id).select();
+  if(error)throw error;
+  if(!data||!data.length)throw new Error("Status পরিবর্তন হয়নি।");
+  await loadServices();
+ }catch(err){alert("Status পরিবর্তন করা যায়নি: "+err.message);}
 }
-
-async function toggleService(service){
-const next=service.status==="active"?"inactive":"active";
-if(!confirm("এই সার্ভিসের Status "+next+" করতে চান?"))return;
-try{
-const {data,error}=await db.from("services").update({status:next}).eq("id",service.id).select();
-if(error)throw error;
-if(!data||!data.length)throw new Error("Status পরিবর্তন হয়নি।");
-await loadServices();
-}catch(err){alert("Status পরিবর্তন করা যায়নি: "+err.message);}
+async function deleteService(s){
+ if(!confirm('"'+s.service_name+'" সার্ভিসটি স্থায়ীভাবে Delete করতে চান?'))return;
+ try{
+  const {data,error}=await db.from("services").delete().eq("id",s.id).select();
+  if(error)throw error;
+  if(!data||!data.length)throw new Error("Delete হয়নি।");
+  serviceMessage("সার্ভিস Delete হয়েছে।",false);
+  await loadServices();await loadDashboard();
+ }catch(err){alert("Delete করা যায়নি: "+err.message);}
 }
-
-async function deleteService(service){
-if(!confirm('"'+service.service_name+'" সার্ভিসটি স্থায়ীভাবে Delete করতে চান?'))return;
-try{
-const {data,error}=await db.from("services").delete().eq("id",service.id).select();
-if(error)throw error;
-if(!data||!data.length)throw new Error("Delete হয়নি।");
-serviceMessage("সার্ভিস Delete হয়েছে।",false);
-await loadServices();
-await loadDashboard();
-}catch(err){alert("Delete করা যায়নি: "+err.message);}
-}
-
 $("refreshServicesBtn").addEventListener("click",loadServices);
 
+/* ORDER MANAGEMENT */
+async function loadOrders(){
+ const el=$("ordersTable");el.textContent="Loading orders...";
+ try{
+  const {data:orders,error}=await db.from("orders")
+   .select("id,user_id,service_id,target_link,quantity,charge,status,created_at")
+   .order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;
+  if(!orders||!orders.length){el.innerHTML='<div class="empty">কোনো অর্ডার পাওয়া যায়নি।</div>';return;}
+  const userIds=[...new Set(orders.map(o=>o.user_id).filter(Boolean))];
+  const serviceIds=[...new Set(orders.map(o=>o.service_id).filter(Boolean))];
+  let profiles=[],services=[];
+  if(userIds.length){
+   const r=await db.from("profiles").select("id,username,real_name").in("id",userIds);
+   if(r.error)throw r.error;profiles=r.data||[];
+  }
+  if(serviceIds.length){
+   const r=await db.from("services").select("id,platform,service_name").in("id",serviceIds);
+   if(r.error)throw r.error;services=r.data||[];
+  }
+  const profileMap=new Map(profiles.map(p=>[p.id,p]));
+  const serviceMap=new Map(services.map(s=>[s.id,s]));
+  const table=document.createElement("table");
+  const thead=document.createElement("thead"),hr=document.createElement("tr");
+  ["Order ID","Customer","Platform","Service Name","Customer Link","Quantity","Charge","Date","Status","Actions"].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th);});
+  thead.appendChild(hr);table.appendChild(thead);
+  const tbody=document.createElement("tbody");
+  orders.forEach(o=>{
+   const p=profileMap.get(o.user_id)||{};
+   const s=serviceMap.get(o.service_id)||{};
+   const username=p.username||p.real_name||o.user_id||"Unknown";
+   const date=o.created_at?new Date(o.created_at).toLocaleString():"—";
+   const tr=document.createElement("tr");
+   function cell(value){const td=document.createElement("td");td.textContent=safeValue(value);tr.appendChild(td);return td;}
+   cell("#"+o.id);cell(username);cell(s.platform||"—");cell(s.service_name||"—");
+   const linkCell=cell(o.target_link||"—");
+   const linkBtn=document.createElement("button");linkBtn.className="action-btn edit-btn";linkBtn.textContent="Copy Link";
+   linkBtn.addEventListener("click",()=>copyText(o.target_link||""));linkCell.appendChild(document.createElement("br"));linkCell.appendChild(linkBtn);
+   cell(o.quantity);cell("৳ "+Number(o.charge||0).toFixed(2));cell(date);
+   const statusCell=cell("");
+   const statusSelect=document.createElement("select");
+   ["pending","processing","completed","cancelled"].forEach(st=>{
+    const opt=document.createElement("option");opt.value=st;opt.textContent=st[0].toUpperCase()+st.slice(1);statusSelect.appendChild(opt);
+   });
+   statusSelect.value=o.status||"pending";
+   statusCell.appendChild(statusSelect);
+   const actions=cell("");
+   const save=document.createElement("button");save.className="action-btn edit-btn";save.textContent="Save Status";
+   save.addEventListener("click",()=>updateOrderStatus(o.id,statusSelect.value,save));
+   actions.appendChild(save);
+   const copy=document.createElement("button");copy.className="action-btn toggle-btn";copy.textContent="Copy Details";
+   copy.addEventListener("click",()=>copyText(
+    "Order ID: "+o.id+"\nCustomer: "+username+"\nPlatform: "+(s.platform||"—")+
+    "\nService: "+(s.service_name||"—")+"\nLink: "+(o.target_link||"—")+
+    "\nQuantity: "+o.quantity+"\nCharge: ৳"+o.charge+"\nDate: "+date+"\nStatus: "+o.status
+   ));
+   actions.appendChild(copy);tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);el.innerHTML="";
+  const wrap=document.createElement("div");wrap.className="table-wrap";wrap.appendChild(table);el.appendChild(wrap);
+ }catch(err){el.textContent="অর্ডার লোড করা যায়নি: "+err.message;}
+}
+async function copyText(value){
+ try{await navigator.clipboard.writeText(String(value));alert("Copy হয়েছে।");}
+ catch(e){alert("Copy করা যায়নি। আপনার ব্রাউজারের Clipboard permission পরীক্ষা করুন।");}
+}
+async function updateOrderStatus(id,status,button){
+ if(status==="cancelled"&&!confirm("এই অর্ডার Cancel করলে কাস্টমারের Wallet-এ অর্ডারের Charge ফেরত যাবে। নিশ্চিত?"))return;
+ if(!confirm("Order #"+id+" এর Status "+status+" করতে চান?"))return;
+ button.disabled=true;
+ try{
+  const {data,error}=await db.rpc("admin_update_order_status",{p_order_id:id,p_status:status});
+  if(error)throw error;
+  orderMessage("Order #"+id+" আপডেট হয়েছে: "+(data||status),false);
+  await loadOrders();await loadDashboard();
+ }catch(err){orderMessage("Status পরিবর্তন হয়নি: "+err.message);}
+ finally{button.disabled=false;}
+}
+$("refreshOrdersBtn").addEventListener("click",loadOrders);
+
 /* NAVIGATION */
-
 document.querySelectorAll(".nav[data-page]").forEach(btn=>{
-btn.addEventListener("click",async()=>{
-document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
-btn.classList.add("active");
-document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
-$("page-"+btn.dataset.page).classList.add("active");
-$("sidebar").classList.remove("open");
-
-const pages={
-customers:["profiles","customersTable"],
-wallets:["wallets","walletsTable"],
-payments:["payment_requests","paymentsTable"],
-orders:["orders","ordersTable"]
-};
-if(pages[btn.dataset.page])await loadTable(...pages[btn.dataset.page]);
-if(btn.dataset.page==="services")await loadServices();
-if(btn.dataset.page==="dashboard")await loadDashboard();
+ btn.addEventListener("click",async()=>{
+  document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+  $("page-"+btn.dataset.page).classList.add("active");
+  $("sidebar").classList.remove("open");
+  const pages={customers:["profiles","customersTable"],wallets:["wallets","walletsTable"],payments:["payment_requests","paymentsTable"]};
+  if(pages[btn.dataset.page])await loadTable(...pages[btn.dataset.page]);
+  if(btn.dataset.page==="orders")await loadOrders();
+  if(btn.dataset.page==="services")await loadServices();
+  if(btn.dataset.page==="dashboard")await loadDashboard();
+ });
 });
-});
-
-$("menuBtn").addEventListener("click",()=>{$("sidebar").classList.toggle("open");});
-
+$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 $("logoutBtn").addEventListener("click",async()=>{
-await db.auth.signOut();
-currentUser=null;
-$("app").style.display="none";
-$("loginScreen").style.display="flex";
-resetServiceForm();
+ await db.auth.signOut();currentUser=null;
+ $("app").style.display="none";$("loginScreen").style.display="flex";
+ resetServiceForm();
 });
-
 verifySession();
 </script>
 </body>
-  </html>
+</html>
