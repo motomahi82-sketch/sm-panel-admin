@@ -1,12 +1,553 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SM PANEL Admin</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SM PANEL | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --blue:#1769e8;
+  --dark:#123c79;
+  --bg:#f3f6fb;
+  --white:#fff;
+  --text:#25334a;
+  --muted:#78869b;
+  --border:#e5eaf2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.login-wrap{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:20px;
+}
+.login-card{
+  width:100%;max-width:410px;background:white;
+  padding:30px;border-radius:18px;
+  box-shadow:0 8px 35px #183b6b12;
+}
+.logo{
+  width:58px;height:58px;background:var(--blue);
+  color:white;border-radius:15px;display:grid;
+  place-items:center;font-size:22px;font-weight:bold;
+  margin-bottom:18px;
+}
+h1{font-size:24px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:25px}
+.field{margin:16px 0}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
+input,select{
+  width:100%;padding:13px;border:1px solid var(--border);
+  border-radius:9px;outline:none;background:white;
+}
+input:focus,select:focus{border-color:var(--blue)}
+.btn{
+  border:0;border-radius:9px;padding:12px 17px;
+  background:var(--blue);color:white;font-weight:bold;
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%}
+.error{color:#d52c42;font-size:13px;margin-top:12px}
+#app{display:none}
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:245px;
+  background:white;border-right:1px solid var(--border);
+  padding:22px 14px;overflow:auto;z-index:5;
+}
+.brand{
+  font-size:21px;font-weight:900;color:var(--blue);
+  padding:8px 12px 25px;
+}
+.brand small{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.nav-title{
+  color:#9aa5b5;font-size:11px;font-weight:bold;
+  padding:17px 12px 8px;
+}
+.nav{
+  width:100%;display:flex;align-items:center;gap:12px;
+  padding:12px;border:0;background:transparent;
+  color:#5c6b80;text-align:left;border-radius:9px;
+  margin:3px 0;font-size:14px;
+}
+.nav.active,.nav:hover{background:#eaf2ff;color:var(--blue);font-weight:bold}
+.main{margin-left:245px;min-height:100vh}
+.topbar{
+  height:70px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 25px;position:sticky;top:0;z-index:3;
+}
+.topbar strong{font-size:16px}
+.admin-tag{background:#eaf2ff;color:var(--blue);padding:9px 13px;border-radius:20px;font-size:12px;font-weight:bold}
+.content{padding:25px;max-width:1400px;margin:auto}
+.page-title{font-size:23px;font-weight:bold;margin-bottom:6px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:23px}
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;margin-bottom:23px;
+}
+.stat{
+  background:white;border:1px solid var(--border);
+  padding:20px;border-radius:13px;
+}
+.stat span{font-size:13px;color:var(--muted)}
+.stat strong{display:block;font-size:26px;margin-top:12px;color:var(--dark)}
+.panel{
+  background:white;border:1px solid var(--border);
+  border-radius:13px;padding:20px;margin-bottom:20px;
+}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;margin-bottom:17px;
+}
+.panel h3{margin:0;font-size:16px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:13px}
+th,td{padding:13px 11px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:#f7f9fc;color:#718097;font-weight:bold}
+td{color:#34445b}
+.status{padding:5px 9px;border-radius:20px;font-size:11px;background:#edf2f7}
+.green{color:#087c4a;background:#e5f7ed}
+.red{color:#c32c42;background:#ffeaed}
+.blue{color:#1769e8;background:#eaf2ff}
+.warning{
+  padding:13px;background:#fff7e5;color:#805b11;
+  border-radius:9px;font-size:13px;line-height:1.6;
+}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.section{display:none}
+.section.active{display:block}
+.mobile-menu{display:none;background:none;border:0;font-size:23px}
+.logout{background:#fff0f0;color:#c22;border:0;padding:9px 12px;border-radius:8px}
+.small-btn{padding:7px 10px;font-size:12px}
+#message{font-size:13px;margin-top:12px}
+@media(max-width:850px){
+ .sidebar{transform:translateX(-100%);transition:.2s}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0}
+ .mobile-menu{display:block}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .content{padding:16px}
+ .topbar{padding:0 15px}
+}
+@media(max-width:420px){
+ .stats{gap:9px}
+ .stat{padding:14px}
+ .stat strong{font-size:21px}
+ .login-card{padding:23px}
+}
+</style>
 </head>
 <body>
-  <h1>SM PANEL ADMIN</h1>
-  <p>Admin Panel Setup</p>
+
+<!-- ADMIN LOGIN -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">SM</div>
+    <h1>SM PANEL ADMIN</h1>
+    <div class="sub">Secure Administrator Login</div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Admin Username</label>
+        <input id="username" value="SMADMIN" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label>Admin Email</label>
+        <input id="email" type="email" placeholder="Admin email" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Password" required>
+      </div>
+      <button class="btn full" id="loginBtn">Login to Dashboard</button>
+      <div id="message" class="error"></div>
+    </form>
+    <p class="sub" style="margin:20px 0 0">
+      SM PANEL • Authorized Access Only
+    </p>
+  </div>
+</div>
+
+<!-- ADMIN APPLICATION -->
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">SM PANEL<small>ADMINISTRATION</small></div>
+
+    <div class="nav-title">MAIN MENU</div>
+    <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+    <button class="nav" data-page="customers">♙ Customers</button>
+    <button class="nav" data-page="wallets">৳ Wallet Management</button>
+    <button class="nav" data-page="payments">▣ Payment Requests</button>
+    <button class="nav" data-page="orders">☷ Orders Management</button>
+
+    <div class="nav-title">MANAGEMENT</div>
+    <button class="nav" data-page="services">◇ Services</button>
+    <button class="nav" data-page="reports">▤ Reports</button>
+    <button class="nav" data-page="support">✉ Support</button>
+
+    <div class="nav-title">ACCOUNT</div>
+    <button class="nav" id="logoutBtn">↪ Logout</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:13px">
+        <button class="mobile-menu" id="menuBtn">☰</button>
+        <strong>Admin Dashboard</strong>
+      </div>
+      <div class="admin-tag">● SMADMIN</div>
+    </header>
+
+    <div class="content">
+
+      <section class="section active" id="page-dashboard">
+        <div class="page-title">Dashboard Overview</div>
+        <div class="page-sub">Welcome to SM PANEL administration.</div>
+
+        <div class="stats">
+          <div class="stat"><span>Total Customers</span><strong id="totalCustomers">—</strong></div>
+          <div class="stat"><span>Total Wallets</span><strong id="totalWallets">—</strong></div>
+          <div class="stat"><span>Payment Requests</span><strong id="totalPayments">—</strong></div>
+          <div class="stat"><span>Total Orders</span><strong id="totalOrders">—</strong></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>System Status</h3></div>
+          <div class="warning">
+            Admin authentication is connected. Sensitive payment approvals,
+            balance changes and order processing require secure server-side
+            authorization before they can be enabled.
+          </div>
+          <p id="connectionStatus" style="font-size:13px;color:#087c4a">Checking database...</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Recent Orders</h3></div>
+          <div id="recentOrders" class="empty">Loading...</div>
+        </div>
+      </section>
+
+      <section class="section" id="page-customers">
+        <div class="page-title">Customers</div>
+        <div class="page-sub">Registered customer accounts.</div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Customer List</h3>
+            <button class="btn small-btn" onclick="loadTable('profiles','customersTable')">Refresh</button>
+          </div>
+          <div id="customersTable" class="empty">Loading...</div>
+        </div>
+      </section>
+
+      <section class="section" id="page-wallets">
+        <div class="page-title">Wallet Management</div>
+        <div class="page-sub">Customer wallet records.</div>
+        <div class="panel">
+          <div class="panel-head"><h3>Wallet List</h3>
+            <button class="btn small-btn" onclick="loadTable('wallets','walletsTable')">Refresh</button>
+          </div>
+          <div id="walletsTable" class="empty">Loading...</div>
+        </div>
+      </section>
+
+      <section class="section" id="page-payments">
+        <div class="page-title">Payment Requests</div>
+        <div class="page-sub">Nagad Send Money verification requests.</div>
+        <div class="panel">
+          <div class="warning">
+            Payment approval and rejection are disabled until secure
+            database functions are installed. Never approve a request
+            based only on the customer's submitted Trx ID.
+          </div>
+          <div class="panel-head" style="margin-top:18px">
+            <h3>Payment Request List</h3>
+            <button class="btn small-btn" onclick="loadTable('payment_requests','paymentsTable')">Refresh</button>
+          </div>
+          <div id="paymentsTable" class="empty">Loading...</div>
+        </div>
+      </section>
+
+      <section class="section" id="page-orders">
+        <div class="page-title">Orders Management</div>
+        <div class="page-sub">Customer service orders.</div>
+        <div class="panel">
+          <div class="panel-head"><h3>All Orders</h3>
+            <button class="btn small-btn" onclick="loadTable('orders','ordersTable')">Refresh</button>
+          </div>
+          <div id="ordersTable" class="empty">Loading...</div>
+        </div>
+      </section>
+
+      <section class="section" id="page-services">
+        <div class="page-title">Services Management</div>
+        <div class="page-sub">Available services and pricing records.</div>
+        <div class="panel">
+          <div class="panel-head"><h3>Services</h3>
+            <button class="btn small-btn" onclick="loadTable('services','servicesTable')">Refresh</button>
+          </div>
+          <div id="servicesTable" class="empty">Loading...</div>
+        </div>
+      </section>
+
+      <section class="section" id="page-reports">
+        <div class="page-title">Reports</div>
+        <div class="page-sub">Database record summaries.</div>
+        <div class="stats">
+          <div class="stat"><span>Customers</span><strong id="reportCustomers">—</strong></div>
+          <div class="stat"><span>Orders</span><strong id="reportOrders">—</strong></div>
+          <div class="stat"><span>Payments</span><strong id="reportPayments">—</strong></div>
+          <div class="stat"><span>Services</span><strong id="reportServices">—</strong></div>
+        </div>
+        <div class="warning">These are record counts, not verified income figures.</div>
+      </section>
+
+      <section class="section" id="page-support">
+        <div class="page-title">Support</div>
+        <div class="page-sub">Customer support management.</div>
+        <div class="panel">
+          <div class="warning">
+            A support/tickets table has not yet been connected to this project.
+            This section will be enabled after its database setup.
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const SUPABASE_URL = "https://yehyvfceqeuszelnvibm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_HjkFt9r5gZzZpVtBCnc27w_vd4o0k95";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message, isError=true) {
+  $("message").textContent = message;
+  $("message").style.color = isError ? "#d52c42" : "#087c4a";
+}
+
+async function checkAdmin(user) {
+  // Admin must have an authorized role in the database.
+  const {data,error} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  if(error) throw error;
+  if(!data || data.role !== "admin") {
+    throw new Error("এই অ্যাকাউন্টের Admin অনুমতি নেই।");
+  }
+}
+
+async function login(email,password) {
+  const {data,error} = await db.auth.signInWithPassword({
+    email,password
+  });
+  if(error) throw error;
+
+  try {
+    await checkAdmin(data.user);
+    currentUser = data.user;
+    $("loginScreen").style.display="none";
+    $("app").style.display="block";
+    await loadDashboard();
+  } catch(err) {
+    await db.auth.signOut();
+    throw err;
+  }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const username=$("username").value.trim();
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(username !== "SMADMIN") {
+    showMessage("Admin username সঠিক নয়।");
+    return;
+  }
+
+  $("loginBtn").disabled=true;
+  $("loginBtn").textContent="Checking...";
+  try {
+    await login(email,password);
+  } catch(err) {
+    showMessage(err.message || "Login failed");
+  } finally {
+    $("loginBtn").disabled=false;
+    $("loginBtn").textContent="Login to Dashboard";
+  }
+});
+
+async function verifySession() {
+  const {data} = await db.auth.getSession();
+  if(!data.session) return;
+  try {
+    await checkAdmin(data.session.user);
+    currentUser=data.session.user;
+    $("loginScreen").style.display="none";
+    $("app").style.display="block";
+    await loadDashboard();
+  } catch(e) {
+    await db.auth.signOut();
+  }
+}
+
+async function countRows(table) {
+  const {count,error} = await db.from(table)
+    .select("*",{count:"exact",head:true});
+  if(error) throw error;
+  return count ?? 0;
+}
+
+async function loadDashboard() {
+  $("connectionStatus").textContent="Connected to Supabase.";
+
+  const tables=[
+    ["profiles","totalCustomers"],
+    ["wallets","totalWallets"],
+    ["payment_requests","totalPayments"],
+    ["orders","totalOrders"]
+  ];
+
+  for(const [table,id] of tables) {
+    try {
+      $(id).textContent=await countRows(table);
+    } catch(e) {
+      $(id).textContent="—";
+    }
+  }
+
+  $("reportCustomers").textContent=$("totalCustomers").textContent;
+  $("reportOrders").textContent=$("totalOrders").textContent;
+  $("reportPayments").textContent=$("totalPayments").textContent;
+
+  try {
+    $("reportServices").textContent=await countRows("services");
+  } catch(e) {
+    $("reportServices").textContent="—";
+  }
+
+  await loadRecentOrders();
+}
+
+function safeValue(value) {
+  if(value===null || value===undefined) return "—";
+  if(typeof value==="object") return JSON.stringify(value);
+  return String(value);
+}
+
+function makeTable(rows,container) {
+  const el=$(container);
+  if(!rows || !rows.length) {
+    el.innerHTML='<div class="empty">কোনো রেকর্ড পাওয়া যায়নি।</div>';
+    return;
+  }
+
+  const columns=Object.keys(rows[0]).slice(0,7);
+  const table=document.createElement("table");
+  const thead=document.createElement("thead");
+  const headRow=document.createElement("tr");
+
+  columns.forEach(col=>{
+    const th=document.createElement("th");
+    th.textContent=col;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody=document.createElement("tbody");
+  rows.forEach(row=>{
+    const tr=document.createElement("tr");
+    columns.forEach(col=>{
+      const td=document.createElement("td");
+      td.textContent=safeValue(row[col]);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  el.innerHTML="";
+  const wrap=document.createElement("div");
+  wrap.className="table-wrap";
+  wrap.appendChild(table);
+  el.appendChild(wrap);
+}
+
+async function loadTable(table,container) {
+  $(container).textContent="Loading...";
+  try {
+    const {data,error}=await db.from(table)
+      .select("*").limit(100);
+    if(error) throw error;
+    makeTable(data,container);
+  } catch(e) {
+    $(container).textContent=
+      "ডেটা লোড করা যায়নি: "+e.message;
+  }
+}
+
+async function loadRecentOrders() {
+  const el=$("recentOrders");
+  try {
+    const {data,error}=await db.from("orders")
+      .select("*").limit(5);
+    if(error) throw error;
+    makeTable(data,"recentOrders");
+  } catch(e) {
+    el.textContent="Orders এখন লোড করা যাচ্ছে না: "+e.message;
+  }
+}
+
+document.querySelectorAll(".nav[data-page]").forEach(btn=>{
+  btn.addEventListener("click",async()=>{
+    document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+
+    document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+    $("page-"+btn.dataset.page).classList.add("active");
+
+    $("sidebar").classList.remove("open");
+
+    const pages={
+      customers:["profiles","customersTable"],
+      wallets:["wallets","walletsTable"],
+      payments:["payment_requests","paymentsTable"],
+      orders:["orders","ordersTable"],
+      services:["services","servicesTable"]
+    };
+    if(pages[btn.dataset.page]) {
+      await loadTable(...pages[btn.dataset.page]);
+    }
+  });
+});
+
+$("menuBtn").addEventListener("click",()=>{
+  $("sidebar").classList.toggle("open");
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentUser=null;
+  $("app").style.display="none";
+  $("loginScreen").style.display="flex";
+});
+
+verifySession();
+</script>
 </body>
-</html>
+  </html>
